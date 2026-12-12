@@ -29,6 +29,7 @@ const addBlog = async (request, response, next) => {
 
 
         const user = request.user
+
         if (!user) {
             return response.status(401).json({ error: 'user not found' })
         }

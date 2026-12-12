@@ -16,7 +16,7 @@ const login = async (req, res, next) => {
             id: user._id,
         }
         const token = jwt.sign(userForToken, process.env.JWT_SECRET, { expiresIn: '1h' });
-        res.status(200).send({ token, username: user.username, name: user.name });
+        res.status(200).send({ token, username: user.username, name: user.name, id: user._id });
     }
     catch (err) {
         next(err);
