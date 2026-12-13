@@ -1,6 +1,6 @@
-const { ApolloServer } = require("@apollo/server")
-const { startStandaloneServer } = require("@apollo/server/standalone")
-
+import { ApolloServer } from "@apollo/server"
+import { startStandaloneServer } from "@apollo/server/standalone"
+import { v7 } from "uuid"
 let authors = [
   {
     name: "Robert Martin",
@@ -92,12 +92,13 @@ const typeDefs = `
     name: String!
     id: ID!
     born: Int
+    bookCount: Int!
   }
   
   type Book {
     title: String!
     published: Int!
-    author: Author!
+    author: String!
     id: ID!
     genres: [String!]!
   }
@@ -105,6 +106,21 @@ const typeDefs = `
   type Query {
     authorCount: Int!
     bookCount: Int!
+    allBooks(author: String, genre: String): [Book!]!
+    allAuthors: [Author!]!
+  }
+
+  type Mutation {
+    addBook(
+      title: String!
+      published: Int!
+      author: String!
+      genres: [String!]!
+    ): Book!
+    editAuthor(
+      name: String!
+      setBornTo: Int!
+    ): Author!
   }
 `
 
@@ -112,6 +128,41 @@ const resolvers = {
   Query: {
     authorCount: () => authors.length,
     bookCount: () => books.length,
+    allBooks: (root, args) => {
+      if (args.author) {
+        return books.filter((book) => book.author === args.author)
+      }
+      if (args.genre) {
+        return books.filter((book) => book.genres.includes(args.genre))
+      }
+      return books
+    },
+    allAuthors: () => authors.map((author) => {
+      const bookCount = books.filter((book) => book.author === author.name).length
+      return { ...author, bookCount }
+    }),
+  },
+  Mutation: {
+    addBook: (root, args) => {
+      const book = { ...args, id: v7() }
+      if (!authors.some(author => author.name === args.author)) {
+        const newAuthor = { name: args.author, id: v7() }
+        authors = authors.concat(newAuthor)
+      }
+      books = books.concat(book)
+      return book
+    },
+    editAuthor: (root, args) => {
+      const author = authors.find(author => author.name == args.name)
+      if (!author) {
+        return null
+      }
+      author.born = args.setBornTo
+      return {
+        ...author,
+        bookCount: books.filter(book => book.author === author.name).length,
+      }
+    }
   },
 }
 
