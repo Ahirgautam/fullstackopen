@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useMutation } from '@apollo/client/react'
+import { CREATE_BOOK, ALL_BOOKS, ALL_AUTHORS } from '../queries'
 
 const NewBook = (props) => {
   const [title, setTitle] = useState('')
@@ -7,6 +9,11 @@ const NewBook = (props) => {
   const [genre, setGenre] = useState('')
   const [genres, setGenres] = useState([])
 
+  const [createBook] = useMutation(CREATE_BOOK, {
+    refetchQueries: [{ query: ALL_BOOKS }, { query: ALL_AUTHORS }],
+    onError: (error) => setError(error.message)
+  })
+
   if (!props.show) {
     return null
   }
@@ -14,17 +21,29 @@ const NewBook = (props) => {
   const submit = async (event) => {
     event.preventDefault()
 
-    console.log('add book...')
-
-    setTitle('')
-    setPublished('')
-    setAuthor('')
-    setGenres([])
-    setGenre('')
+    try {
+      await createBook({
+        variables: {
+          title,
+          published: parseInt(published, 10),
+          author,
+          genres
+        }
+      })
+      setTitle('')
+      setPublished('')
+      setAuthor('')
+      setGenres([])
+      setGenre('')
+    } catch (error) {
+      props.setError(error.message)
+    }
   }
 
   const addGenre = () => {
-    setGenres(genres.concat(genre))
+    if (genre.trim()) {
+      setGenres(genres.concat(genre.trim()))
+    }
     setGenre('')
   }
 
@@ -36,6 +55,7 @@ const NewBook = (props) => {
           <input
             value={title}
             onChange={({ target }) => setTitle(target.value)}
+            required
           />
         </div>
         <div>
@@ -43,6 +63,7 @@ const NewBook = (props) => {
           <input
             value={author}
             onChange={({ target }) => setAuthor(target.value)}
+            required
           />
         </div>
         <div>
@@ -51,6 +72,7 @@ const NewBook = (props) => {
             type="number"
             value={published}
             onChange={({ target }) => setPublished(target.value)}
+            required
           />
         </div>
         <div>
