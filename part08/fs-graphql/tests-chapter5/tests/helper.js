@@ -1,7 +1,10 @@
 const GRAPHQL_URL = 'http://localhost:4000'
 
-const TEST_USER = { username: 'testuser', favoriteGenre: 'refactoring' }
 const TEST_PASSWORD = 'secret'
+const TEST_USER = {
+  username: 'testuser',
+  favoriteGenre: 'refactoring',
+}
 
 const initialBooks = [
   {

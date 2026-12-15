@@ -4,11 +4,11 @@ const {
 const { MongoMemoryServer } = require('mongodb-memory-server')
 const mongoose = require('../library-backend/node_modules/mongoose')
 
-const typeDefs = require('../library-backend/schema')
-const resolvers = require('../library-backend/resolvers')
-const Author = require('../library-backend/models/author')
-const Book = require('../library-backend/models/book')
-const User = require('../library-backend/models/user')
+const { typeDefs } = require('../library-backend/schema')
+const { resolvers } = require('../library-backend/resolvers')
+const Author = require('../library-backend/models/author').default
+const Book = require('../library-backend/models/book').default
+const User = require('../library-backend/models/user').default
 
 process.env.JWT_SECRET = 'test-secret-key'
 
@@ -57,6 +57,7 @@ const setupDatabase = async () => {
   mongoServer = await MongoMemoryServer.create()
   const uri = mongoServer.getUri()
   await mongoose.connect(uri)
+  await Promise.all([Book.init(), User.init()])
 }
 
 const teardownDatabase = async () => {
