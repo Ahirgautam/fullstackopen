@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation } from '@apollo/client/react'
 import { CREATE_BOOK, ALL_BOOKS, ALL_AUTHORS } from '../queries'
 
-const NewBook = (props) => {
+const NewBook = ({ show, setError }) => {
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
   const [published, setPublished] = useState('')
@@ -10,11 +10,28 @@ const NewBook = (props) => {
   const [genres, setGenres] = useState([])
 
   const [createBook] = useMutation(CREATE_BOOK, {
-    refetchQueries: [{ query: ALL_BOOKS }, { query: ALL_AUTHORS }],
+    refetchQueries: [{ query: ALL_AUTHORS }],
+    update: (cache, { data }) => {
+      const addedBook = data?.addBook
+      if (!addedBook) {
+        return
+      }
+
+      cache.updateQuery({ query: ALL_BOOKS }, (cachedData) => {
+        if (!cachedData) {
+          return cachedData
+        }
+
+        return {
+          ...cachedData,
+          allBooks: cachedData.allBooks.concat(addedBook),
+        }
+      })
+    },
     onError: (error) => setError(error.message)
   })
 
-  if (!props.show) {
+  if (!show) {
     return null
   }
 
@@ -36,7 +53,7 @@ const NewBook = (props) => {
       setGenres([])
       setGenre('')
     } catch (error) {
-      props.setError(error.message)
+      setError(error.message)
     }
   }
 
@@ -51,43 +68,52 @@ const NewBook = (props) => {
     <div>
       <form onSubmit={submit}>
         <div>
-          title
-          <input
-            value={title}
-            onChange={({ target }) => setTitle(target.value)}
-            required
-          />
+          <label >
+            title
+            <input
+              value={title}
+              onChange={({ target }) => setTitle(target.value)}
+              required
+            />
+          </label>
         </div>
         <div>
-          author
-          <input
-            value={author}
-            onChange={({ target }) => setAuthor(target.value)}
-            required
-          />
+          <label >
+            author
+            <input
+              value={author}
+              onChange={({ target }) => setAuthor(target.value)}
+              required
+            />
+          </label>
         </div>
         <div>
-          published
-          <input
-            type="number"
-            value={published}
-            onChange={({ target }) => setPublished(target.value)}
-            required
-          />
+          <label>
+            published
+            <input
+              type="number"
+              value={published}
+              onChange={({ target }) => setPublished(target.value)}
+              required
+            />
+          </label>
         </div>
         <div>
-          <input
-            value={genre}
-            onChange={({ target }) => setGenre(target.value)}
-          />
+          <label>
+            genre
+            <input
+              value={genre}
+              onChange={({ target }) => setGenre(target.value)}
+            />
+          </label>
           <button onClick={addGenre} type="button">
             add genre
           </button>
         </div>
         <div>genres: {genres.join(' ')}</div>
         <button type="submit">create book</button>
-      </form>
-    </div>
+      </form >
+    </div >
   )
 }
 

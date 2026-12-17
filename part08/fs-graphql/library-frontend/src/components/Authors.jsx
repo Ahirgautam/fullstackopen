@@ -3,7 +3,7 @@ import { useQuery, useMutation } from "@apollo/client/react"
 import { ALL_AUTHORS, EDIT_AUTHOR } from "../queries"
 import { useState } from "react"
 
-const Authors = ({ show, setError }) => {
+const Authors = ({ show, setError, isLoggedIn }) => {
   const [name, setName] = useState('')
   const [born, setBorn] = useState('')
 
@@ -49,7 +49,7 @@ const Authors = ({ show, setError }) => {
             <th>Book count</th>
           </tr>
           {authors.data.allAuthors.map((a) => (
-            <tr key={a.id}>
+            <tr key={a.name}>
               <td>{a.name}</td>
               <td>{a.born}</td>
               <td>{a.bookCount}</td>
@@ -58,37 +58,42 @@ const Authors = ({ show, setError }) => {
         </tbody>
       </table>
 
-      <h2>Set birthyear</h2>
-      <div>
-        <form onSubmit={handleDOBUpdate}>
+      {isLoggedIn && (
+        <>
+          <h2>Set birthyear</h2>
           <div>
-            <label>
-              name:
-              <select
-                value={name}
-                required
-                onChange={({ target }) => setName(target.value)}
-              >
-                <option value="" disabled>select</option>
-                {authors.data.allAuthors.map(author => (
-                  <option key={author.id} value={author.name}>{author.name}</option>
-                ))}
-              </select>
-            </label>
+            <form onSubmit={handleDOBUpdate}>
+              <div>
+                <label>
+                  name:
+                  <select
+                    name="name"
+                    value={name}
+                    required
+                    onChange={({ target }) => setName(target.value)}
+                  >
+                    <option value="" disabled>select</option>
+                    {authors.data.allAuthors.map(author => (
+                      <option key={author.name} value={author.name}>{author.name}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div>
+                <label>
+                  born:
+                  <input
+                    type="number"
+                    value={born}
+                    onChange={({ target }) => setBorn(target.value)}
+                    required />
+                </label>
+              </div>
+              <button type="submit">update author</button>
+            </form>
           </div>
-          <div>
-            <label>
-              born:
-              <input
-                type="number"
-                value={born}
-                onChange={({ target }) => setBorn(target.value)}
-                required />
-            </label>
-          </div>
-          <button type="submit">update author</button>
-        </form>
-      </div>
+        </>
+      )}
     </div>
   )
 }
