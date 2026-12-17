@@ -51,11 +51,21 @@ export const resolvers = {
             return Book.find({}).populate('author')
         },
         allAuthors: async () => {
-            const authors = await Author.find({})
-            return Promise.all(authors.map(async (author) => ({
+            const [authors, bookCounts] = await Promise.all([
+                Author.find({}),
+                Book.aggregate([
+                    { $group: { _id: '$author', bookCount: { $sum: 1 } } }
+                ])
+            ])
+
+            const countsByAuthor = new Map(
+                bookCounts.map(({ _id, bookCount }) => [_id.toString(), bookCount])
+            )
+
+            return authors.map(author => ({
                 ...author.toObject(),
-                bookCount: await Book.countDocuments({ author: author._id })
-            })))
+                bookCount: countsByAuthor.get(author._id.toString()) ?? 0
+            }))
         },
         me: async (root, args, context) => {
             return context.currentUser

@@ -19,23 +19,23 @@ jobs:
           node-version: 24
 
       - name: Install library-backend dependencies
-        working-directory: library-backend
+        working-directory: part08/fs-graphql/library-backend
         run: npm ci
 
       - name: Install library-frontend dependencies
-        working-directory: library-frontend
+        working-directory: part08/fs-graphql/library-frontend
         run: npm ci
 
       - name: Install E2E test dependencies
-        working-directory: tests-chapter5
+        working-directory: part08/fs-graphql/tests-chapter5
         run: npm ci
 
       - name: Install Playwright browsers
-        working-directory: tests-chapter5
+        working-directory: part08/fs-graphql/tests-chapter5
         run: npx playwright install chromium --with-deps
 
       - name: Run E2E tests
-        working-directory: tests-chapter5
+        working-directory: part08/fs-graphql/tests-chapter5
         run: npx playwright test
 
       - name: Upload test report
@@ -43,5 +43,5 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: playwright-report
-          path: tests-chapter5/playwright-report/
+          path: part08/fs-graphql/tests-chapter5/playwright-report/
           retention-days: 7
