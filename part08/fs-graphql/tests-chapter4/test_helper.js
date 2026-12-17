@@ -118,6 +118,7 @@ module.exports = {
   seedDatabase,
   createTestUser,
   createServer,
+  resolvers,
   Author,
   Book,
   User,

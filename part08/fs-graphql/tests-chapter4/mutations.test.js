@@ -6,6 +6,7 @@ const {
   seedDatabase,
   createTestUser,
   createServer,
+  resolvers,
   initialBooks,
   Author,
   Book,
@@ -154,6 +155,38 @@ describe('addBook', () => {
 
     const booksInDb = await Book.countDocuments()
     assert.strictEqual(booksInDb, initialBooks.length + 1)
+  })
+
+  test('publishes each new book to subscribers', async () => {
+    const testUser = await createTestUser('subscriber', 'refactoring')
+    const subscription = resolvers.Subscription.bookAdded.subscribe()
+    const eventPromise = subscription.next()
+
+    try {
+      const response = await server.executeOperation(
+        {
+          query: ADD_BOOK,
+          variables: {
+            title: 'Subscription Test Book',
+            author: 'Subscription Test Author',
+            published: 2025,
+            genres: ['testing'],
+          },
+        },
+        { contextValue: { currentUser: testUser } },
+      )
+
+      assert.strictEqual(response.body.singleResult.errors, undefined)
+      const { value: event, done } = await eventPromise
+
+      assert.strictEqual(done, false)
+      assert.strictEqual(event.bookAdded.title, 'Subscription Test Book')
+      assert.strictEqual(event.bookAdded.author.name, 'Subscription Test Author')
+      assert.strictEqual(event.bookAdded.published, 2025)
+      assert.deepStrictEqual(event.bookAdded.genres, ['testing'])
+    } finally {
+      await subscription.return()
+    }
   })
 
   test('auto-creates new author if not found', async () => {

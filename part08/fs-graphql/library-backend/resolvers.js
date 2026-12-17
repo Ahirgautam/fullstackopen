@@ -3,6 +3,10 @@ import Author from './models/author.js'
 import Book from './models/book.js'
 import User from './models/user.js'
 import jwt from 'jsonwebtoken'
+import { PubSub } from 'graphql-subscriptions'
+
+const pubsub = new PubSub()
+const BOOK_ADDED = 'BOOK_ADDED'
 
 const databaseError = (err, action, invalidArgs) => {
     const isUserInputError =
@@ -27,6 +31,11 @@ export const resolvers = {
     },
     User: {
         id: (user) => user._id.toString(),
+    },
+    Subscription: {
+        bookAdded: {
+            subscribe: () => pubsub.asyncIterableIterator(BOOK_ADDED),
+        },
     },
     Query: {
         authorCount: async () => {
@@ -107,6 +116,7 @@ export const resolvers = {
                 })
                 await book.save()
                 await book.populate('author')
+                await pubsub.publish(BOOK_ADDED, { bookAdded: book })
                 return book
             }
             catch (err) {
